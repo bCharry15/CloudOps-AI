@@ -1,8 +1,16 @@
 from fastapi.testclient import TestClient
 
+from cloudops.config import Settings
 from cloudops.main import create_app
 
-client = TestClient(create_app())
+settings = Settings(
+    _env_file=None,
+    app_name="CloudOps AI",
+    app_version="0.1.0",
+    environment="testing",
+)
+
+client = TestClient(create_app(settings))
 
 
 def test_root():
