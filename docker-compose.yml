@@ -19,6 +19,11 @@ services:
       CLOUDOPS_DB_USER: cloudops_app
       CLOUDOPS_DB_PASSWORD: "${POSTGRES_APP_PASSWORD:?Set POSTGRES_APP_PASSWORD}"
 
+      CLOUDOPS_OIDC_ISSUER: http://localhost:8080/realms/cloudops
+      CLOUDOPS_OIDC_JWKS_URL: http://keycloak:8080/realms/cloudops/protocol/openid-connect/certs
+      CLOUDOPS_OIDC_AUDIENCE: cloudops-api
+      CLOUDOPS_OIDC_SWAGGER_CLIENT_ID: cloudops-swagger
+      
     ports:
       - "127.0.0.1:8000:8000"
 

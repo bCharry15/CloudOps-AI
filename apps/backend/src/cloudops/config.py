@@ -22,6 +22,15 @@ class Settings(BaseSettings):
     db_user: str = "cloudops_app"
     db_password: SecretStr | None = None
 
+    # Authentication settings
+    oidc_issuer: str = "http://localhost:8080/realms/cloudops"
+    oidc_jwks_url: str = (
+        "http://localhost:8080/realms/cloudops"
+        "/protocol/openid-connect/certs"
+    )
+    oidc_audience: str = "cloudops-api"
+    oidc_swagger_client_id: str = "cloudops-swagger"
+
     model_config = SettingsConfigDict(
         env_prefix="CLOUDOPS_",
         env_file=".env",
@@ -36,3 +45,15 @@ class Settings(BaseSettings):
     @property
     def docs_enabled(self) -> bool:
         return not self.is_production
+
+    @property
+    def oidc_authorization_url(self) -> str:
+        return (
+            f"{self.oidc_issuer}/protocol/openid-connect/auth"
+        )
+
+    @property
+    def oidc_token_url(self) -> str:
+        return (
+            f"{self.oidc_issuer}/protocol/openid-connect/token"
+        )
