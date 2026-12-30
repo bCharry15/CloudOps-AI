@@ -1,0 +1,17 @@
+\set ON_ERROR_STOP on
+\getenv app_password POSTGRES_APP_PASSWORD
+
+CREATE ROLE cloudops_app
+    WITH LOGIN
+    NOSUPERUSER
+    NOCREATEDB
+    NOCREATEROLE
+    NOREPLICATION
+    NOBYPASSRLS
+    PASSWORD :'app_password';
+
+GRANT CONNECT ON DATABASE cloudops TO cloudops_app;
+
+REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+
+GRANT USAGE ON SCHEMA public TO cloudops_app;
