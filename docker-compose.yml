@@ -68,6 +68,37 @@ services:
     networks:
       - cloudops-network
 
+  migrate:
+    build:
+      context: ./apps/backend
+      dockerfile: Dockerfile
+      target: migration
+
+    image: cloudops-ai-migration:dev
+
+    profiles:
+      - tools
+
+    environment:
+      CLOUDOPS_DB_HOST: database
+      CLOUDOPS_DB_PORT: "5432"
+      CLOUDOPS_DB_NAME: cloudops
+      CLOUDOPS_DB_USER: cloudops_admin
+      CLOUDOPS_DB_PASSWORD: "${POSTGRES_ADMIN_PASSWORD:?Set POSTGRES_ADMIN_PASSWORD}"
+
+    depends_on:
+      database:
+        condition: service_healthy
+
+    security_opt:
+      - no-new-privileges:true
+
+    cap_drop:
+      - ALL
+
+    networks:
+      - cloudops-network
+
 volumes:
   postgres-data:
 
