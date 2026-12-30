@@ -1,5 +1,6 @@
 from typing import Literal
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -13,6 +14,13 @@ class Settings(BaseSettings):
         "staging",
         "production",
     ] = "development"
+
+    # Database settings
+    db_host: str = "localhost"
+    db_port: int = 5432
+    db_name: str = "cloudops"
+    db_user: str = "cloudops_app"
+    db_password: SecretStr | None = None
 
     model_config = SettingsConfigDict(
         env_prefix="CLOUDOPS_",
