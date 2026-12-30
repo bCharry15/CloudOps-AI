@@ -22,8 +22,8 @@ services:
       CLOUDOPS_OIDC_ISSUER: http://localhost:8080/realms/cloudops
       CLOUDOPS_OIDC_JWKS_URL: http://keycloak:8080/realms/cloudops/protocol/openid-connect/certs
       CLOUDOPS_OIDC_AUDIENCE: cloudops-api
-      CLOUDO PS_OIDC_SWAGGER_CLIENT_ID: cloudops-swagger
-
+      CLOUDOPS_OIDC_SWAGGER_CLIENT_ID: cloudops-swagger
+      
     ports:
       - "127.0.0.1:8000:8000"
 
