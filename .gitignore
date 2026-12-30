@@ -43,3 +43,7 @@ crash.log
 
 # Local data
 .local-data/
+
+# Python packaging
+*.egg-info/
+build/
