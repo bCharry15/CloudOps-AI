@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from cloudops.api.auth import create_auth_router
 from cloudops.api.health import router as health_router
 from cloudops.config import Settings
 from cloudops.database import Database
@@ -25,17 +26,29 @@ def create_app(
 
     application = FastAPI(
         title=f"{settings.app_name} API",
-        description=("Intelligent cloud operations and incident management platform."),
+        description=(
+            "Intelligent cloud operations and "
+            "incident management platform."
+        ),
         version=settings.app_version,
         docs_url="/docs" if settings.docs_enabled else None,
         redoc_url="/redoc" if settings.docs_enabled else None,
-        openapi_url=("/openapi.json" if settings.docs_enabled else None),
+        openapi_url=(
+            "/openapi.json" if settings.docs_enabled else None
+        ),
+        swagger_ui_init_oauth={
+            "clientId": settings.oidc_swagger_client_id,
+            "appName": settings.app_name,
+            "usePkceWithAuthorizationCodeGrant": True,
+            "scopes": "openid profile email",
+        },
         lifespan=lifespan,
     )
 
     application.state.database = database
 
     application.include_router(health_router)
+    application.include_router(create_auth_router(settings))
 
     @application.get("/", tags=["General"])
     def root() -> dict[str, str]:
