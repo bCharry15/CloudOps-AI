@@ -4,6 +4,7 @@ from fastapi import FastAPI
 
 from cloudops.api.auth import create_auth_router
 from cloudops.api.health import router as health_router
+from cloudops.api.organizations import create_organizations_router
 from cloudops.config import Settings
 from cloudops.database import Database
 
@@ -49,7 +50,7 @@ def create_app(
 
     application.include_router(health_router)
     application.include_router(create_auth_router(settings))
-
+    application.include_router(create_organizations_router(settings))
     @application.get("/", tags=["General"])
     def root() -> dict[str, str]:
         return {
