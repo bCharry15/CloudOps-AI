@@ -49,3 +49,21 @@ HEALTHCHECK --interval=30s --timeout=5s \
     CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/live', timeout=3)"
 
 CMD ["python", "-m", "uvicorn", "cloudops.main:app", "--host", "0.0.0.0", "--port", "8000"]
+
+# Stage 4: Install migration dependencies
+FROM builder AS migration-builder
+
+RUN pip install --no-cache-dir ".[migration]"
+
+
+# Stage 5: Database migration runtime
+FROM runtime AS migration
+
+COPY --from=migration-builder /opt/venv /opt/venv
+
+COPY alembic.ini ./alembic.ini
+COPY migrations/ ./migrations/
+
+HEALTHCHECK NONE
+
+CMD ["alembic", "upgrade", "head"]
