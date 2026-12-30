@@ -12,8 +12,19 @@ services:
     env_file:
       - ./apps/backend/.env
 
+    environment:
+      CLOUDOPS_DB_HOST: database
+      CLOUDOPS_DB_PORT: "5432"
+      CLOUDOPS_DB_NAME: cloudops
+      CLOUDOPS_DB_USER: cloudops_app
+      CLOUDOPS_DB_PASSWORD: "${POSTGRES_APP_PASSWORD:?Set POSTGRES_APP_PASSWORD}"
+
     ports:
       - "127.0.0.1:8000:8000"
+
+    depends_on:
+      database:
+        condition: service_healthy
 
     init: true
 
@@ -25,6 +36,40 @@ services:
 
     networks:
       - cloudops-network
+
+  database:
+    image: pgvector/pgvector:pg16
+
+    environment:
+      POSTGRES_DB: cloudops
+      POSTGRES_USER: cloudops_admin
+      POSTGRES_PASSWORD: "${POSTGRES_ADMIN_PASSWORD:?Set POSTGRES_ADMIN_PASSWORD}"
+      POSTGRES_APP_PASSWORD: "${POSTGRES_APP_PASSWORD:?Set POSTGRES_APP_PASSWORD}"
+
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./infrastructure/postgres/init:/docker-entrypoint-initdb.d:ro
+
+    healthcheck:
+      test:
+        - CMD
+        - pg_isready
+        - -h
+        - "127.0.0.1"
+        - -U
+        - cloudops_admin
+        - -d
+        - cloudops
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+    networks:
+      - cloudops-network
+
+volumes:
+  postgres-data:
 
 networks:
   cloudops-network:
