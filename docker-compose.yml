@@ -19,6 +19,11 @@ services:
       CLOUDOPS_DB_USER: cloudops_app
       CLOUDOPS_DB_PASSWORD: "${POSTGRES_APP_PASSWORD:?Set POSTGRES_APP_PASSWORD}"
 
+      CLOUDOPS_OIDC_ISSUER: http://localhost:8080/realms/cloudops
+      CLOUDOPS_OIDC_JWKS_URL: http://keycloak:8080/realms/cloudops/protocol/openid-connect/certs
+      CLOUDOPS_OIDC_AUDIENCE: cloudops-api
+      CLOUDOPS_OIDC_SWAGGER_CLIENT_ID: cloudops-swagger
+      
     ports:
       - "127.0.0.1:8000:8000"
 
@@ -99,9 +104,76 @@ services:
     networks:
       - cloudops-network
 
+  keycloak-db:
+    image: postgres:16
+
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: "${KEYCLOAK_DB_PASSWORD:?Set KEYCLOAK_DB_PASSWORD}"
+
+    volumes:
+      - keycloak-data:/var/lib/postgresql/data
+
+    healthcheck:
+      test:
+        - CMD
+        - pg_isready
+        - -h
+        - "127.0.0.1"
+        - -U
+        - keycloak
+        - -d
+        - keycloak
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+    networks:
+      - identity-network
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.4
+
+    command:
+      - start-dev
+      - --import-realm
+
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: keycloak_admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: "${KEYCLOAK_ADMIN_PASSWORD:?Set KEYCLOAK_ADMIN_PASSWORD}"
+
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://keycloak-db:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: "${KEYCLOAK_DB_PASSWORD:?Set KEYCLOAK_DB_PASSWORD}"
+
+      KC_HOSTNAME: http://localhost:8080
+
+    ports:
+      - "127.0.0.1:8080:8080"
+
+    volumes:
+      - ./infrastructure/keycloak/realm:/opt/keycloak/data/import:ro
+
+    depends_on:
+      keycloak-db:
+        condition: service_healthy
+
+    mem_limit: 1g
+
+    networks:
+      - cloudops-network
+      - identity-network
+
 volumes:
   postgres-data:
+  keycloak-data:
 
 networks:
   cloudops-network:
+    driver: bridge
+
+  identity-network:
     driver: bridge
